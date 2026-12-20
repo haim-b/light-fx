@@ -4,29 +4,39 @@ A Home Assistant add-on that runs WLED-style synced effects on any color light
 Home Assistant controls (Zigbee, Yeelight, Hue, WLED, ...), through HA's own light
 services. Add-on docs are in [light_fx/DOCS.md](light_fx/DOCS.md).
 
-## Install on Home Assistant (local add-on)
+## Install on Home Assistant
+
+From GitHub:
+
+1. **Settings → Add-ons → Add-on store → ⋮ → Repositories**, add
+   `https://github.com/haim-b/light-fx`.
+2. Find "Light FX" in the store, install it, start it, and turn on **Show in sidebar**.
+
+As a local add-on (for development):
 
 1. Copy the `light_fx` folder to `/addons/light_fx` on the HA host (for example
    with the Samba share add-on: `\\homeassistant\addons\light_fx`).
 2. **Settings → Add-ons → Add-on store → ⋮ → Check for updates**. "Light FX"
    appears under *Local add-ons*.
-3. Install it, start it, and turn on **Show in sidebar**.
+3. Install it, start it, and turn on **Show in sidebar**. After copying a new
+   version, Check for updates again and press Update.
 
 ## Run locally with simulated lights
 
-From the `light_fx` folder:
+Both scripts run the add-on in a `python:3.12-slim` Docker container, so only
+Docker is needed (from WSL, Docker Desktop works with or without its WSL
+integration):
 
-```powershell
-python -m pip install -r requirements.txt pytest
-python -m pytest -q tests
-python -m app.main --dry-run --data .\data
+```bash
+scripts/test.sh       # run the tests
+scripts/dry-run.sh    # serve the panel on http://localhost:8097 (PORT=... to change)
 ```
 
-Then open http://localhost:8742. Dry-run mode simulates Home Assistant with 4
-Zigbee floods, their group light and 5 Yeelight bulbs. Nothing is sent to real
-lights. To run against a real HA, set `HA_URL` (for example
-`ws://homeassistant.local:8123/api/websocket`) and `HA_TOKEN` (a long-lived token)
-and leave out `--dry-run`.
+Dry-run mode simulates Home Assistant with 4 Zigbee floods, their group light and
+5 Yeelight bulbs. Nothing is sent to real lights. To run against a real HA, set
+`HA_URL` (for example `ws://homeassistant.local:8123/api/websocket`) and `HA_TOKEN`
+(a long-lived token) and run `python -m app.main` from `light_fx/` without
+`--dry-run`.
 
 ## Layout
 
