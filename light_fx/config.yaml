@@ -1,0 +1,51 @@
+name: Light FX
+version: "0.4.1"
+slug: light_fx
+description: WLED-style synced effects and palettes for any color light in Home Assistant
+url: https://github.com/haim-b/light-fx
+arch:
+  - aarch64
+  - amd64
+  - armv7
+init: false
+startup: application
+boot: auto
+# Lights are found and driven through Home Assistant's websocket API.
+homeassistant_api: true
+ingress: true
+ingress_port: 8742
+panel_icon: mdi:led-strip-variant
+panel_title: Light FX
+options:
+  zigbee_rate_limit: 12
+  zigbee_latency_ms: 150
+  fast_platforms:
+    - yeelight
+    - wled
+    - esphome
+    - tasmota
+    - lifx
+    - govee_light_local
+    - nanoleaf
+    - magichome
+    - flux_led
+  fast_interval_ms: 150
+  wifi_latency_ms: 50
+  takeover_mode: pause_light
+  auto_stop_overlapping: false
+  api_allowed_networks:
+    - 127.0.0.1/32
+    - 172.30.32.0/23
+  log_level: info
+schema:
+  zigbee_rate_limit: "float(1,50)"
+  zigbee_latency_ms: "int(0,2000)"
+  fast_platforms:
+    - str
+  fast_interval_ms: "int(50,2000)"
+  wifi_latency_ms: "int(0,2000)"
+  takeover_mode: list(pause_light|stop_group|ignore)
+  auto_stop_overlapping: bool
+  api_allowed_networks:
+    - str
+  log_level: list(debug|info|warning|error)

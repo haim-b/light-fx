@@ -1,116 +1,39 @@
 # Light FX for Home Assistant
 
-WLED-like effects for any Home Assistant light entity.
+A Home Assistant add-on that runs WLED-style synced effects on any color light
+Home Assistant controls (Zigbee, Yeelight, Hue, WLED, ...), through HA's own light
+services. Add-on docs are in [light_fx/DOCS.md](light_fx/DOCS.md).
 
-## Features
+## Install on Home Assistant (local add-on)
 
-- Create sequences of lights that work together
-- Multiple effect types:
-  - Rainbow wave
-  - Color wipe
-  - Twinkle
-- Configurable effects:
-  - Speed
-  - Intensity
-  - Color palettes
-  - Direction (reverse)
-  - Mirror mode
-- Works with any light type:
-  - WLED
-  - Tasmota
-  - Zigbee
-  - ESPHome
-  - Any HA light entity
+1. Copy the `light_fx` folder to `/addons/light_fx` on the HA host (for example
+   with the Samba share add-on: `\\homeassistant\addons\light_fx`).
+2. **Settings → Add-ons → Add-on store → ⋮ → Check for updates**. "Light FX"
+   appears under *Local add-ons*.
+3. Install it, start it, and turn on **Show in sidebar**.
 
-## Installation
+## Run locally with simulated lights
 
-1. Add this repository to HACS:
-   - HACS → Integrations → 3 dots menu → Custom repositories
-   - Add URL: `https://github.com/yourusername/ha-addons`
-   - Category: Integration
+From the `light_fx` folder:
 
-2. Install "Light FX" from HACS
-
-3. Restart Home Assistant
-
-## Configuration
-
-Add to your `configuration.yaml`:
-
-```yaml
-light_fx:
-  sequences:
-    living_room:
-      lights:
-        - light.living_lamp1
-        - light.living_lamp2
-        - light.living_lamp3
-      default_effect: rainbow
-      default_speed: 50
-      default_palette: rainbow
-  update_frequency: 20  # Updates per second
-  default_transition: 0.1  # Transition time in seconds
+```powershell
+python -m pip install -r requirements.txt pytest
+python -m pytest -q tests
+python -m app.main --dry-run --data .\data
 ```
 
-Or configure through the UI after adding the integration.
+Then open http://localhost:8742. Dry-run mode simulates Home Assistant with 4
+Zigbee floods, their group light and 5 Yeelight bulbs. Nothing is sent to real
+lights. To run against a real HA, set `HA_URL` (for example
+`ws://homeassistant.local:8123/api/websocket`) and `HA_TOKEN` (a long-lived token)
+and leave out `--dry-run`.
 
-## Usage
+## Layout
 
-### Services
-
-#### light_fx.start_effect
-
-Start an effect on a sequence of lights.
-
-```yaml
-service: light_fx.start_effect
-data:
-  sequence: living_room
-  effect: rainbow
-  config:
-    speed: 50
-    intensity: 100
-    palette_name: rainbow
-    reverse: false
-    mirror: false
-```
-
-#### light_fx.stop_effect
-
-Stop an effect on a sequence of lights.
-
-```yaml
-service: light_fx.stop_effect
-data:
-  sequence: living_room
-```
-
-## Available Effects
-
-- `rainbow`: Flowing rainbow colors
-- `color_wipe`: Colors wipe across the lights
-- `twinkle`: Random twinkling lights
-
-## Color Palettes
-
-- `rainbow`: Full rainbow spectrum
-- `fire`: Red to yellow gradient
-
-## Example Automations
-
-```yaml
-automation:
-  - alias: "Evening Light Show"
-    trigger:
-      platform: sun
-      event: sunset
-    action:
-      service: light_fx.start_effect
-      data:
-        sequence: living_room
-        effect: rainbow
-        config:
-          speed: 30
-          intensity: 70
-          palette_name: rainbow
-```
+- `app/effects/`: the effect library (pure functions of time)
+- `app/palettes.py`: the palette library
+- `app/backends/hass.py`: Home Assistant driver (rate limiter, diffs, group lights, takeover detection)
+- `app/backends/haclient.py`: Home Assistant websocket client
+- `app/backends/fakeha.py`: simulated Home Assistant for the dry run and tests
+- `app/scheduler.py`: the engine that turns frames into light commands
+- `app/api.py` + `app/web/`: REST/WebSocket API and the ingress UI

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Light FX</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">Light FX</div>
+    <label class="master" title="Master brightness">
+      <span>Master</span>
+      <input type="range" id="master" min="0" max="255" value="255">
+    </label>
+    <button id="stopAll" class="btn ghost">Stop all</button>
+    <span id="conn" class="pill">connecting…</span>
+  </header>
+
+  <nav id="groupBar" class="group-bar"></nav>
+
+  <main id="main">
+    <section id="empty" class="card hidden">
+      <h2>No groups yet</h2>
+      <p>An FX group is an ordered set of lights that one effect runs on. Create one to get started.</p>
+      <button class="btn primary" id="emptyNew">New group</button>
+    </section>
+
+    <section id="groupPanel" class="hidden">
+      <div class="card">
+        <div class="row space">
+          <div>
+            <h2 id="gName"></h2>
+            <div id="gMeta" class="muted small"></div>
+          </div>
+          <div class="row">
+            <label class="check small" title="Render the effect here without sending anything to the lights">
+              <input type="checkbox" id="previewOnly"> Preview only
+            </label>
+            <button id="power" class="power" aria-label="Start or stop"></button>
+          </div>
+        </div>
+        <div id="strip" class="strip"></div>
+        <div id="pausedNote" class="note hidden"></div>
+      </div>
+
+      <div class="card controls">
+        <div class="ctl" data-use="brightness">
+          <label for="brightness">Brightness <output id="brightnessOut"></output></label>
+          <input type="range" id="brightness" min="1" max="255">
+        </div>
+        <div class="ctl" data-use="speed">
+          <label for="speed"><span id="speedLabel">Speed</span> <output id="speedOut"></output></label>
+          <input type="range" id="speed" min="0" max="255">
+        </div>
+        <div class="ctl" data-use="intensity">
+          <label for="intensity"><span id="intensityLabel">Intensity</span> <output id="intensityOut"></output></label>
+          <input type="range" id="intensity" min="0" max="255">
+        </div>
+        <div class="ctl" data-use="colors">
+          <label>Colors</label>
+          <div class="colors">
+            <label class="swatch-in"><input type="color" id="c0"><span>1</span></label>
+            <label class="swatch-in"><input type="color" id="c1"><span>2</span></label>
+            <label class="swatch-in"><input type="color" id="c2"><span>3</span></label>
+            <div id="quick" class="quick"></div>
+          </div>
+        </div>
+        <div class="row toggles">
+          <label class="check"><input type="checkbox" id="reverse"> Reverse</label>
+          <label class="check"><input type="checkbox" id="mirror"> Mirror</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="effects">Effects</button>
+          <button class="tab" data-tab="palettes">Palettes</button>
+          <button class="tab" data-tab="presets">Presets</button>
+          <button class="tab" data-tab="group">Group</button>
+          <button class="tab" data-tab="lights">Lights</button>
+        </div>
+
+        <div class="tabpane" id="tab-effects">
+          <input type="search" id="effectSearch" placeholder="Search effects">
+          <div id="effectList" class="list"></div>
+        </div>
+
+        <div class="tabpane hidden" id="tab-palettes">
+          <input type="search" id="paletteSearch" placeholder="Search palettes">
+          <div id="paletteHint" class="muted small"></div>
+          <div id="paletteList" class="pal-grid"></div>
+        </div>
+
+        <div class="tabpane hidden" id="tab-presets">
+          <div id="presetList" class="list"></div>
+          <h3>Save preset</h3>
+          <p class="muted small">Saves the current effect settings of the groups you tick.</p>
+          <div id="presetGroups" class="checks"></div>
+          <div class="row">
+            <input type="text" id="presetName" placeholder="Preset name">
+            <button id="presetSave" class="btn primary">Save</button>
+          </div>
+        </div>
+
+        <div class="tabpane hidden" id="tab-group">
+          <div class="row">
+            <input type="text" id="groupNameEdit" placeholder="Group name">
+            <button id="groupRename" class="btn">Rename</button>
+          </div>
+          <h3>Lights in order</h3>
+          <p class="muted small">Order sets the position each light takes in moving effects. Drag, or use the arrows.</p>
+          <ol id="memberList" class="members"></ol>
+          <h3>Add lights</h3>
+          <div id="addList" class="checks"></div>
+          <div class="row">
+            <select id="importSel"><option value="">Import lights from an HA area or group…</option></select>
+            <button id="importBtn" class="btn">Import</button>
+          </div>
+          <h3>Synced Zigbee frames</h3>
+          <select id="syncSel"></select>
+          <div id="syncNote" class="muted small"></div>
+          <div class="row space danger-row">
+            <button id="groupNew" class="btn">New group</button>
+            <button id="groupDelete" class="btn danger">Delete group</button>
+          </div>
+        </div>
+
+        <div class="tabpane hidden" id="tab-lights">
+          <div id="lightList" class="list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="stats" class="stats muted small"></footer>
+
+  <dialog id="newGroupDlg">
+    <form method="dialog">
+      <h3>New group</h3>
+      <input type="text" id="newGroupName" placeholder="Name, e.g. Garden floods" required>
+      <div id="newGroupLights" class="checks"></div>
+      <div class="row end">
+        <button value="cancel" class="btn ghost">Cancel</button>
+        <button value="ok" id="newGroupOk" class="btn primary">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
